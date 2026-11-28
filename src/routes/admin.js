@@ -16,7 +16,7 @@ router.patch('/users/:id', requireAuth, requireRole('admin'), async (req, res) =
 
   const { role, status } = req.body || {};
   if (role !== undefined) {
-    if (!['citizen', 'medical', 'director', 'admin'].includes(role)) {
+    if (!['citizen', 'medical', 'director', 'leader', 'admin'].includes(role)) {
       return res.status(400).json({ error: 'Vai trò không hợp lệ.' });
     }
     user.role = role;

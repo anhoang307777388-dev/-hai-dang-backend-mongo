@@ -19,15 +19,15 @@ router.post('/register', async (req, res) => {
     if (password.length < 6) {
       return res.status(400).json({ error: 'Mật khẩu cần tối thiểu 6 ký tự.' });
     }
-    // Chỉ cho tự đăng ký 3 vai trò này; tài khoản admin phải được tạo thủ công (xem README) để tránh bị lợi dụng.
-    const allowedRoles = ['citizen', 'medical', 'director'];
+    // Chỉ cho tự đăng ký các vai trò này; tài khoản admin phải được tạo thủ công (xem README) để tránh bị lợi dụng.
+    const allowedRoles = ['citizen', 'medical', 'director', 'leader'];
     const finalRole = allowedRoles.includes(role) ? role : 'citizen';
 
     const existing = await User.findOne({ email: email.toLowerCase().trim() });
     if (existing) return res.status(400).json({ error: 'Email này đã được đăng ký.' });
 
     const passwordHash = await bcrypt.hash(password, 10);
-    // Nhân viên y tế / giám đốc CSYT cần admin duyệt trước khi dùng được; người dân dùng được ngay.
+    // Nhân viên y tế / giám đốc CSYT / lãnh đạo địa phương cần admin duyệt trước khi dùng được; người dân dùng được ngay.
     const status = finalRole === 'citizen' ? 'active' : 'pending';
 
     const user = await User.create({ name: name.trim(), email: email.toLowerCase().trim(), passwordHash, role: finalRole, status });
