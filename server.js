@@ -15,6 +15,8 @@ const supportRequestsRoutes = require('./src/routes/supportRequests');
 const sosRoutes = require('./src/routes/sos');
 const medicalKpiRoutes = require('./src/routes/medicalKpi');
 const chatRoutes = require('./src/routes/chat');
+const leaderRoutes = require('./src/routes/leader');
+const diseaseAlertRoutes = require('./src/routes/diseaseAlerts');
 
 async function seedAdminIfMissing() {
   const existingAdmin = await User.findOne({ role: 'admin' });
@@ -53,6 +55,8 @@ async function main() {
   app.use('/api/sos', sosRoutes);
   app.use('/api/medical', medicalKpiRoutes);
   app.use('/api/chat', chatRoutes);
+  app.use('/api/leader', leaderRoutes);
+  app.use('/api/disease-alerts', diseaseAlertRoutes);
 
   // 404 mặc định cho các route không tồn tại
   app.use((req, res) => res.status(404).json({ error: 'Không tìm thấy đường dẫn API này.' }));
