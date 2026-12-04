@@ -1,17 +1,18 @@
 const mongoose = require('mongoose');
+const { encryptedField, getterOptions } = require('../utils/encryption');
 
 const requestSchema = new mongoose.Schema(
   {
     citizenId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    citizenName: { type: String, required: true },
+    citizenName: { type: String, required: true, ...encryptedField },
     type: { type: String, required: true },
-    note: { type: String, default: '' },
+    note: { type: String, default: '', ...encryptedField },
     status: { type: String, enum: ['moi', 'dang_xu_ly', 'da_xu_ly'], default: 'moi' },
-    response: { type: String, default: '' },
+    response: { type: String, default: '', ...encryptedField },
     staffId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     staffName: { type: String, default: '' },
   },
-  { timestamps: true }
+  { timestamps: true, ...getterOptions }
 );
 
 requestSchema.methods.toClientJSON = function toClientJSON() {
