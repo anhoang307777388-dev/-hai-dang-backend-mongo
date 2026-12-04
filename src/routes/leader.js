@@ -5,6 +5,7 @@ const RequestModel = require('../models/Request');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { computeOverview } = require('../utils/healthStats');
 const { fetchDiseaseNews } = require('../utils/newsFeed');
+const { decryptFields } = require('../utils/encryption');
 
 const router = express.Router();
 const LEADERS = ['director', 'leader', 'admin'];
@@ -17,6 +18,13 @@ router.get('/overview', requireAuth, requireRole(...LEADERS), async (req, res) =
       SosAlert.find({}, { status: 1, createdAt: 1 }).lean(),
       RequestModel.find({}, { type: 1, note: 1, createdAt: 1 }).lean(),
     ]);
+    // .lean() trả dữ liệu thô (đã mã hóa) nên giải mã các trường cần cho thống kê.
+    members.forEach((m) => {
+      decryptFields(m, ['history', 'dob']);
+      (m.exams || []).forEach((e) => decryptFields(e, ['note']));
+      (m.vitals || []).forEach((v) => decryptFields(v, ['bp', 'hr', 'sugar']));
+    });
+    requests.forEach((r) => decryptFields(r, ['note']));
     res.json(computeOverview({ members, sosAlerts, requests, now: new Date() }));
   } catch (err) {
     console.error(err);
